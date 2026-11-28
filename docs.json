@@ -1,0 +1,10 @@
+{
+  "name": "linkedin-message-lint",
+  "description": "Go CLI that lints LinkedIn outreach messages before sending: character limit, unfilled merge fields, unresolved spintax, links, emoji and caps.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}

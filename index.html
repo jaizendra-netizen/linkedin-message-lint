@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linkedin-message-lint | OneGTMLab</title>
+<meta name="description" content="Go CLI that lints LinkedIn outreach messages before sending: character limit, unfilled merge fields, unresolved spintax, links, emoji and caps.">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">linkedin-message-lint</h1>
+<p dir="auto">A small Go command-line linter for LinkedIn outreach messages. Run it on the lines of a sequence <strong>before</strong> it goes into a sender tool,<br>
+to catch the mistakes that are cheap to fix on a file and embarrassing once sent: a message over the character limit,<br>
+an unfilled <code class="notranslate">{{first_name}}</code>, spintax that was never resolved, stray links, too many emoji or exclamation marks.<br>
+Standard library only, one binary.</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">go build -o linkedin-message-lint <span class="pl-c1">.</span>
+./linkedin-message-lint messages.txt          <span class="pl-c"><span class="pl-c">#</span> one message per line</span>
+./linkedin-message-lint --max 200 --json <span class="pl-k">&lt;</span> messages.txt</pre></div>
+<h2 dir="auto">Example (live run, 27 Nov 2026)</h2>
+<pre class="notranslate"><code class="notranslate">$ printf 'Hi Dana, I saw your team is hiring two SDRs.\nHi {{first_name}}, GREAT NEWS TODAY!! see https://example.com\n{Hi|Hello} Sam\n' | ./linkedin-message-lint
+line 2  error placeholder unfilled merge field: {{first_name}}
+line 2  warn  links       1 link(s), allowed 0
+line 2  warn  exclamation 2 exclamation marks, allowed 1
+line 2  warn  all-caps    3 ALL-CAPS words
+line 3  error spintax     unresolved spintax: {Hi|Hello}
+3 message(s), 2 error(s), 3 warning(s)
+</code></pre>
+<p dir="auto">Exit code is 1 when any message has an error (length, placeholder, spintax, empty), so it can run in CI or a pre-send script. Warnings do not change the exit code.</p>
+<h2 dir="auto">Rules and flags</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">length</code>: characters (not bytes) over the limit</td>
+<td>error</td>
+<td><code class="notranslate">--max 300</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">placeholder</code>: <code class="notranslate">{{x}}</code>, <code class="notranslate">[First Name]</code>, <code class="notranslate">&lt;name&gt;</code>, <code class="notranslate">%NAME%</code>, <code class="notranslate">${name}</code> left in the text</td>
+<td>error</td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">spintax</code>: <code class="notranslate">{a|b}</code> left unresolved</td>
+<td>error</td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">empty</code></td>
+<td>error</td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">links</code></td>
+<td>warn</td>
+<td><code class="notranslate">--max-links 0</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">emoji</code></td>
+<td>warn</td>
+<td><code class="notranslate">--max-emoji 2</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">exclamation</code></td>
+<td>warn</td>
+<td><code class="notranslate">--max-exclamations 1</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">all-caps</code>: more than one ALL-CAPS word</td>
+<td>warn</td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">whitespace</code>, <code class="notranslate">case</code></td>
+<td>warn</td>
+<td></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The character limit differs by account type and message kind, and it changes: <strong>set <code class="notranslate">--max</code> to the limit your own account shows</strong>; 300 is only the default.<br>
+Every threshold is a flag, so the linter encodes your house style rather than ours.</p>
+<h2 dir="auto">Related</h2>
+<p dir="auto">If your sequences run through a LinkedIn outreach tool, the OneGTMLab directory reviews four of them (Aimfox, Dripify, Expandi and HeyReach),<br>
+each with its API, plans and MCP support read from the vendor's own pages: <a href="https://www.onegtmlab.dev/tool-directory/linkedin-outreach">LinkedIn outreach tools and APIs</a>.<br>
+Glossary background: <a href="https://www.onegtmlab.dev/glossary/spintax">spintax</a>, <a href="https://www.onegtmlab.dev/glossary/hyper-personalization">hyper-personalization</a><br>
+and <a href="https://www.onegtmlab.dev/glossary/linkedin-inmail">LinkedIn InMail</a>.</p>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">go <span class="pl-c1">test</span> ./...</pre></div>
+<h2 dir="auto">Licence</h2>
+<p dir="auto">MIT. Made by <a href="https://www.onegtmlab.dev">OneGTMLab</a>, GTM engineering for B2B teams.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/linkedin-message-lint">github.com/jaizendra-netizen/linkedin-message-lint</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>
